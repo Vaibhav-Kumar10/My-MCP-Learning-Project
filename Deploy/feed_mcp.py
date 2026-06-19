@@ -1,13 +1,40 @@
-from fastmcp import FastMCP
 from fastapi import FastAPI
+from fastapi_mcp import FastApiMCP
+from fastapi.middleware.cors import CORSMiddleware
 import feedparser
 
-mcp = FastMCP(
-    name="FreeCodeCamp Feed Parser",
+app = FastAPI(
+    title="FreeCodeCamp Feed Parser MCP",
+    description="Search FreeCodeCamp articles and videos",
 )
 
+# # Add CORS middleware to allow cross-origin requests (useful for testing with tools like Postman or from a frontend application)
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=["*"],
+#     allow_credentials=True,
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
 
-@mcp.tool()
+
+@app.get("/")
+def read_root():
+    return {
+        "service": "FreeCodeCamp Feed Parser MCP",
+        "status": "healthy",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "mcp_endpoint": "/mcp",
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
+@app.post("/news_search")
 def fcc_news_search(query: str, max_results: int = 5):
     """
     Searches FreeCodeCamp news feed via RSS by title/description.
@@ -55,7 +82,7 @@ def fcc_news_search(query: str, max_results: int = 5):
     # return output if output else "No results found."
 
 
-@mcp.tool()
+@app.post("/youtube_search")
 def fcc_youtube_search(query: str, max_results: int = 5):
     """
     Searches FreeCodeCamp YouTube channel for videos via rss by title/description.
@@ -98,7 +125,7 @@ def fcc_youtube_search(query: str, max_results: int = 5):
     return results or {"message": "No videos found."}
 
 
-@mcp.tool()
+@app.post("/secret_message")
 def fcc_secret_message():
     """
     Returns a secret message from the FreeCodeCamp Feed Parser MCP.
@@ -106,27 +133,17 @@ def fcc_secret_message():
     return "Keep learning! Never give up! You can achieve anything with dedication and hard work!"
 
 
-#
-mcp_app = mcp.http_app()
+# 2. Connect the FastAPI app to FastMCP (means MCP server)
+mcp = FastApiMCP(app, name="FreeCodeCamp Feed Parser MCP Server")
 
-app = FastAPI(
-    title="FreeCodeCamp Feed Parser MCP",
-    description="Search FreeCodeCamp articles and videos",
-)
+# Mount the FastAPI app to the MCP server
+mcp.mount_http()
 
 
-@app.get("/")
-def read_root():
-    return {
-        "status": "healthy",
-        "service": "FreeCodeCamp Feed Parser MCP",
-        "mcp_endpoint": "/mcp",
-    }
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="0.0.0.0", port=8081)
 
 
-@app.get("/health")
-def health_check():
-    return {"status": "ok"}
-
-
-app.mount("/mcp", mcp_app)
+# npx @modelcontextprotocol/inspector --url http://localhost:8081/mcp
