@@ -1,0 +1,34 @@
+{
+    "servers": {
+        "calculator-http": {
+            // // 1.
+            // "url": "http://localhost:8080/mcp",
+            // // 2.
+            // "command": "E:/VIT/FINAL/Learning MCP/Free Code Camp/.venv/Scripts/python.exe",
+            // "args": [
+            //     "-u",
+            //     "FastAPI MCP/calculator.py"
+            // ]
+            // // 3.
+            "command": "npx",
+            "args": [
+                "mcp-remote",
+                "http://localhost:8080/mcp"
+            ]
+        },
+        "calculator-stdio": {
+            "command": "E:/VIT/FINAL/Learning MCP/Free Code Camp/.venv/Scripts/python.exe",
+            "args": [
+                "-u",
+                "FastMCP/calculator_stdio.py"
+            ]
+        },
+        "freecodecamp-feed-parser": {
+            "command": "E:/VIT/FINAL/Learning MCP/Free Code Camp/.venv/Scripts/python.exe",
+            "args": [
+                "-u",
+                "Feed Parser MCP/server.py"
+            ]
+        }
+    }
+}
