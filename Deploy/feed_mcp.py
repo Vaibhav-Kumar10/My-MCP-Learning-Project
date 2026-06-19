@@ -1,4 +1,5 @@
 from fastmcp import FastMCP
+from fastapi import FastAPI
 import feedparser
 
 mcp = FastMCP(
@@ -105,4 +106,27 @@ def fcc_secret_message():
     return "Keep learning! Never give up! You can achieve anything with dedication and hard work!"
 
 
-app = mcp.http_app()
+#
+mcp_app = mcp.http_app()
+
+app = FastAPI(
+    title="FreeCodeCamp Feed Parser MCP",
+    description="Search FreeCodeCamp articles and videos",
+)
+
+
+@app.get("/")
+def read_root():
+    return {
+        "status": "healthy",
+        "service": "FreeCodeCamp Feed Parser MCP",
+        "mcp_endpoint": "/mcp",
+    }
+
+
+@app.get("/health")
+def health_check():
+    return {"status": "ok"}
+
+
+app.mount("/mcp", mcp_app)

@@ -20,7 +20,19 @@ app.add_middleware(
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to the Calculator API!"}
+    return {
+        "message": "Welcome to the Calculator API!",
+        "service": "Calculator MCP Server",
+        "status": "healthy",
+        "version": "1.0.0",
+        "docs": "/docs",
+        "mcp_endpoint": "/mcp",
+    }
+
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
 @app.post("/add")
